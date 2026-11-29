@@ -1,9 +1,8 @@
 name: Scorecard
 
-# OpenSSF Scorecard — supply-chain security posture. Guarded to run ONLY when the
-# repository is public (Scorecard's SARIF publish + several probes require a
-# public repo). This repo is private today, so the job is inert; it activates by
-# itself the moment visibility flips, with no edit needed here. See retro-core#15.
+# OpenSSF Scorecard — supply-chain security posture. The job runs only when the
+# repository is public (Scorecard's SARIF publish and several probes require a
+# public repo), so it stays inert on a private fork or mirror.
 
 on:
   branch_protection_rule:

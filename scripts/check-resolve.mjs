@@ -1,17 +1,16 @@
 #!/usr/bin/env node
 // check-resolve.mjs — static in-repo reference check.
 //
-// This package was extracted from a larger tree, where its files sat several
-// levels below that tree's root. A verbatim copy carries every path-relative
-// assumption with it, and the ones that reached *outward* — toward a sibling
-// directory that no longer exists next to this repo — still parse, still lint,
-// and still pass a test suite that never imports them. They fail only at the
-// moment a consumer installs the package standalone.
+// A relative import or reference that escapes the repository root, or points at
+// a file that does not exist, can still parse, lint, and pass a test suite that
+// never imports it. It fails only when someone installs or checks out the
+// package standalone.
 //
-// So this check is static and cheap: for every module this repo ships, every
-// relative import must resolve to a file that exists inside THIS repository,
-// and no specifier may escape the repository root. Same rule for any shell
-// script the repo ships, over its `source` / `.` lines.
+// So this check is static and cheap: for every relative import or reference in
+// the repo's JS files (`.mjs`, `.js`, `.cjs`) and shell files (`.sh`, `.bash`,
+// over their `source` / `.` lines), the target must resolve to a file that
+// exists inside THIS repository, and no specifier may escape the repository
+// root.
 //
 // Run it: `npm run check:resolve` (CI runs the same command on every PR).
 
@@ -244,7 +243,8 @@ export function extractShellSources(source) {
 }
 
 /**
- * Every file this repo ships that carries resolvable references.
+ * Every JS and shell file in the repo (outside skipped directories) that can
+ * carry relative references.
  *
  * @param {string} root
  * @returns {string[]} absolute paths
@@ -255,9 +255,6 @@ export function collectFiles(root) {
     for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
       a.name.localeCompare(b.name),
     )) {
-      if (entry.name.startsWith(".") && entry.isDirectory()) {
-        if (SKIP_DIRS.has(entry.name)) continue;
-      }
       if (SKIP_DIRS.has(entry.name)) continue;
       const full = join(dir, entry.name);
       if (entry.isDirectory()) {
@@ -277,7 +274,7 @@ export function collectFiles(root) {
  * Check every relative reference in the repo at `root`.
  *
  * A reference is a problem when it escapes the repository root (`kind:
- * "escapes-repo"` — the extraction-breakage class this check exists for) or
+ * "escapes-repo"` — it breaks standalone use) or
  * when it resolves nowhere (`kind: "missing"`).
  *
  * @param {object} [cfg]
@@ -307,7 +304,7 @@ export function checkResolve(cfg = {}) {
           file: relative(root, file),
           line,
           specifier,
-          detail: `resolves to ${target}, outside this repository — a reference to a tree that does not exist beside a standalone checkout`,
+          detail: `resolves to ${target}, outside this repository`,
         });
         continue;
       }
@@ -367,17 +364,15 @@ export function formatReport(result) {
   }
   lines.push("");
   lines.push(
-    "Every relative reference must resolve to a file inside this repository. A",
-    "reference that escapes the root is a leftover from this package's extraction",
-    "and will break for anyone who installs it standalone.",
+    "Every relative reference must resolve to a file inside this repository.",
+    "A relative reference that escapes the repo root breaks standalone use.",
   );
   return lines.join("\n");
 }
 
-/* c8 ignore start — CLI wrapper, exercised by CI running this file, not by unit tests. */
+// CLI wrapper: exercised by CI running this file, not by the unit tests.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = checkResolve();
   console.log(formatReport(result));
   process.exit(result.ok ? 0 : 1);
 }
-/* c8 ignore stop */

@@ -4,8 +4,8 @@ LLM-agnostic agent guidance for this repo.
 
 ## What this is
 
-A public, Apache-2.0, zero-dependency npm package: the shared retrospective
-skeleton (read → compare → propose → route). A caller supplies a loader, an
+A public, Apache-2.0, zero-dependency npm package: a retrospective
+orchestrator (read → compare → propose → route). A caller supplies a loader, an
 analyzer, and a router; the core wires them together and has no path to apply a
 change itself.
 
@@ -37,9 +37,10 @@ its maintainers. To find code that imports it, search for the bare specifier
 
 ## Files you should not hand-edit
 
-- `.github/workflows/promote-main.yml` is generated from an org-wide template
-  and re-synced automatically; a local edit is overwritten and fails the
-  template drift guard. Change the template upstream instead.
+- `.github/workflows/release.yml` and `.github/workflows/promote-main.yml` are
+  generated from shared templates and re-synced automatically; a local edit is
+  overwritten and fails the template drift guard. Change the template upstream
+  instead.
 
 ## Branch policy
 
@@ -49,17 +50,17 @@ its maintainers. To find code that imports it, search for the bare specifier
 
 ## Releasing
 
-Pushing a `vX.Y.Z` tag **publishes to npm** (`.github/workflows/release.yml`,
-OIDC trusted publishing). The tag must match `package.json#version` and sit on a
-commit already on `main`. A pushed tag is effectively irreversible; see
-`CONTRIBUTING.md` → Releasing.
+Pushing an annotated `vX.Y.Z` tag **publishes to npm**
+(`.github/workflows/release.yml`, OIDC trusted publishing). The tag must match
+`package.json#version` and sit on a commit already on `main`. A pushed tag is
+effectively irreversible; see `CONTRIBUTING.md` → Releasing (maintainers).
 
 ## Checks
 
 Run before opening a PR — CI runs the same commands:
 
 ```sh
-npm test              # both suites, hermetic (no fs, no network)
+npm test              # both suites (lib suite: no fs, no network; resolve suite: temp dir)
 npm run test:coverage # 100% floor on lib/retro-core.mjs — a lock, not a target
-npm run check:resolve # every relative reference resolves inside this repo
+npm run check:resolve # every relative import/reference in JS and shell files resolves in-repo
 ```

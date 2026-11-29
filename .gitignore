@@ -1,5 +1,10 @@
 .DS_Store
+node_modules/
+coverage/
+*.tgz
+.tmp/
+.zenodotus/
 
-# Derived agent-tool config directories, generated per-checkout.
+# Local tool config directories (not part of the package).
 .agents/
 .codex/

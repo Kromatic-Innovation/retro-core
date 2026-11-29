@@ -7,13 +7,16 @@ name: CI
 # `CI Required` on the source SHA via the check-runs API, and refuses to promote
 # develop -> main unless every such check-run concluded `success`. Renaming that
 # job — or letting it pass while a quality job is red — leaves the promotion gate
-# either permanently closed or silently open. See retro-core#2.
+# either permanently closed or silently open.
 
 on:
   pull_request:
     branches: [develop]
   push:
     branches: [develop]
+  # The standalone promote-main workflow dispatches this workflow on develop to
+  # produce the `CI Required` evidence it gates on.
+  workflow_dispatch:
 
 permissions: {}
 
@@ -25,6 +28,14 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The matrix covers the oldest supported Node (the `engines` floor) and the
+    # latest 22.x. `CI Required` aggregates `needs.test.result`, which is the
+    # combined result of every matrix leg, so one red leg turns the gate red.
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22.8.0', '22']
     permissions:
       contents: read
     steps:
@@ -34,16 +45,17 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: '22'
+          node-version: ${{ matrix.node-version }}
 
-      # No install step: the suite imports only `node:test` and
-      # `node:assert/strict`, so there are no dependencies to fetch.
+      # No install step: the package has no dependencies and the suites import
+      # only Node built-ins, so there is nothing to fetch.
       - name: Run test suite
         run: npm test
 
   coverage:
     name: Coverage
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -64,13 +76,14 @@ jobs:
       # proves are never taken do not themselves execute.
       #
       # This is a lock, not a target. If it goes red, cover the line — do not
-      # lower the threshold. See retro-core#7.
+      # lower the threshold.
       - name: Enforce 100% coverage floor on lib/retro-core.mjs
         run: npm run test:coverage
 
   resolve:
     name: Resolve check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -82,11 +95,11 @@ jobs:
         with:
           node-version: '22'
 
-      # This package was extracted from a larger tree, so a relative reference
-      # that still points back toward that tree parses, lints and tests green
-      # here while breaking for anyone who installs the package standalone.
-      # The check is static and runs on every PR, before a consumer is
-      # repointed at this package rather than after. See retro-core#4.
+      # A relative import or reference that escapes the repository root, or
+      # points at a file that does not exist, can parse, lint and test green
+      # while breaking for anyone who installs the package standalone. This
+      # static check covers every relative import/reference in the repo's JS and
+      # shell files and runs on every PR.
       - name: Check in-repo references resolve
         run: npm run check:resolve
 
@@ -98,6 +111,7 @@ jobs:
     if: always()
     needs: [test, coverage, resolve]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions: {}
     steps:
       - name: Aggregate quality-job results
