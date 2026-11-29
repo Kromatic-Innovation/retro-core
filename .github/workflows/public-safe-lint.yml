@@ -1,6 +1,6 @@
-# public-safe-lint.template.yml — a portable, org-agnostic CI lint template.
+# public-safe-lint.yml — a portable, org-agnostic CI lint workflow.
 #
-# This template is designed to be copied, as-is, into any open-source
+# This workflow is designed to be copied, as-is, into any open-source
 # repository's own `.github/workflows/` directory, alongside its companion
 # scanner script (copied in unmodified too). It contains no organization-
 # specific data of any kind, by design: it checks only shapes that indicate
@@ -21,8 +21,8 @@
 #   - plus-addressed email aliases (personal test-account leakage)
 #   - personal-attribution phrases
 #
-# Adopt by copying this file and its companion scanner script into a repo's
-# own workflow directory, unmodified.
+# Adopt by copying this file into a repo's `.github/workflows/` directory and
+# the companion `public-safe-lint.sh` into the repo root, unmodified.
 
 name: Public-Safe Lint
 
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
 
