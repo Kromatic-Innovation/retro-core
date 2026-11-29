@@ -1,16 +1,14 @@
 {
   "name": "retro-core",
   "version": "0.1.1",
-  "description": "Generic retrospective orchestrator: wires a loader, an analyzer, and a router into one run. Never commits anything itself.",
+  "description": "A retrospective orchestrator: wires a loader, an analyzer, and a router into one run. The core never applies a change itself.",
   "keywords": [
     "retrospective",
     "retro",
     "orchestrator",
     "dependency-injection",
     "zero-dependency",
-    "continuous-improvement",
-    "agent",
-    "pipeline"
+    "continuous-improvement"
   ],
   "license": "Apache-2.0",
   "type": "module",
