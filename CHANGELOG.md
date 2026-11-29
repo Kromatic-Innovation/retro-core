@@ -18,9 +18,9 @@ All notable changes to this package. Versioning policy: see
   repository map. JSDoc and header comments corrected to match.
 - The published file's header comments no longer carry pre-release internal
   references.
-- `package.json` metadata: adds `license`, `repository`, `bugs`, `homepage`,
-  `author`, and `keywords`. (`engines` is unchanged from 0.1.0.) The package
-  description now calls it a retrospective orchestrator.
+- `package.json`: the description now calls the package a retrospective
+  orchestrator, and the `agent` and `pipeline` keywords are dropped. All other
+  metadata, including `engines`, is unchanged from the published 0.1.0.
 
 ### Added
 
