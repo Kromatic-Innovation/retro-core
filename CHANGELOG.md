@@ -3,6 +3,15 @@
 All notable changes to this package. Versioning policy: see
 [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing-maintainers).
 
+## [Unreleased]
+
+### Changed
+
+- CI: the `CI Required` workflow now also runs on GitHub merge-queue batches
+  (`merge_group`), so `develop` can require a merge queue. A new suite,
+  `scripts/ci-workflow.test.mjs`, asserts the trigger, the guard on PR-only
+  context, and a merge-queue-safe concurrency key.
+
 ## [0.1.1] - 2026-11-29
 
 ### Fixed

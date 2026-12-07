@@ -14,12 +14,24 @@ on:
     branches: [develop]
   push:
     branches: [develop]
+  # GitHub merge-queue test batches. A required check that never runs on
+  # `merge_group` leaves every queued PR waiting until the queue times out, so
+  # `CI Required` must report here too. No step in this workflow reads PR-only
+  # context (`github.head_ref`, `github.event.pull_request.*`, a diff against
+  # `github.base_ref`); any step added later that does must be guarded with
+  # `if: github.event_name != 'merge_group'`. `scripts/ci-workflow.test.mjs`
+  # asserts both.
+  merge_group:
+    types: [checks_requested]
   # The standalone promote-main workflow dispatches this workflow on develop to
   # produce the `CI Required` evidence it gates on.
   workflow_dispatch:
 
 permissions: {}
 
+# Keyed on `github.ref`, never `github.head_ref` or the PR number: each
+# merge-queue batch runs on its own `gh-readonly-queue/...` ref, so batches do
+# not cancel each other.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
