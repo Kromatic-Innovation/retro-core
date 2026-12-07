@@ -25,7 +25,9 @@ guarantees. [`README.md`](README.md) is the API surface.
   stubs and touches neither the filesystem nor the network, and imports only
   `node:test` and `node:assert/strict`. The resolve-check suite
   (`scripts/check-resolve.test.mjs`) writes fixture trees to a temporary
-  directory and never touches the network.
+  directory and never touches the network. The CI-workflow suite
+  (`scripts/ci-workflow.test.mjs`) reads `.github/workflows/ci.yml` and asserts
+  it stays merge-queue safe.
 - **The coverage floor is a lock, not a target.** `lib/retro-core.mjs` is held at
   100% lines, branches, and functions. If it goes red, cover the line — do not
   lower the threshold.
@@ -37,7 +39,7 @@ guarantees. [`README.md`](README.md) is the API surface.
 ```bash
 git clone https://github.com/Kromatic-Innovation/retro-core.git
 cd retro-core
-npm test              # node --test — both suites
+npm test              # node --test — all three suites
 npm run test:coverage # the 100% floor on lib/retro-core.mjs
 npm run check:resolve # every relative import/reference in JS and shell files resolves in-repo
 bash public-safe-lint.sh .   # the public-safety scan CI also runs

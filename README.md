@@ -146,6 +146,7 @@ with this README, `LICENSE`, and `package.json`.
 | `SKILL.md` | The contract in prose: what each piece owes and how an agent-driven process conforms without importing the code. |
 | `scripts/check-resolve.mjs` | CI check that every relative import and reference in the repo's JS and shell files resolves inside this repo. |
 | `scripts/check-resolve.test.mjs` | Tests for that check; they build fixtures in a temporary directory. |
+| `scripts/ci-workflow.test.mjs` | Asserts `.github/workflows/ci.yml` stays merge-queue safe: a `merge_group` trigger, guarded PR-only context, a safe concurrency key. |
 | `public-safe-lint.sh` | CI scan that keeps local paths and private references out of public files. |
 | `.github/workflows/` | CI, release (npm, tag-triggered), and repository hygiene workflows. |
 | `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | Release history and project policies. |
@@ -154,7 +155,7 @@ with this README, `LICENSE`, and `package.json`.
 ## Development
 
 ```sh
-npm test              # both suites
+npm test              # all three suites
 npm run test:coverage # 100% floor on lib/retro-core.mjs
 npm run check:resolve # relative references resolve in-repo
 ```

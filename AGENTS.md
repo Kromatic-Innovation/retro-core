@@ -60,7 +60,7 @@ effectively irreversible; see `CONTRIBUTING.md` → Releasing (maintainers).
 Run before opening a PR — CI runs the same commands:
 
 ```sh
-npm test              # both suites (lib suite: no fs, no network; resolve suite: temp dir)
+npm test              # all three suites (lib: no fs, no network; resolve: temp dir; ci-workflow: reads ci.yml)
 npm run test:coverage # 100% floor on lib/retro-core.mjs — a lock, not a target
 npm run check:resolve # every relative import/reference in JS and shell files resolves in-repo
 ```
